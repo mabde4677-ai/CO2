@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>حاسبة خفض الانبعاثات | MBT مقابل الحرق المكشوف للمخلفات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f5 0%, #d9e0e6 100%);
+            font-family: 'Segoe UI', 'Tahoma', system-ui, 'Cairo', 'Roboto', sans-serif;
+            padding: 2rem 1rem;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            padding: 1.8rem 2rem;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e6f3f, #2c8e5a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .sub {
+            color: #2c5a6e;
+            border-right: 4px solid #2e9c6b;
+            padding-right: 1rem;
+            margin-bottom: 1.8rem;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .cards-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .param-card {
+            background: #fefefe;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.8rem;
+            flex: 1;
+            min-width: 220px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e0edf2;
+        }
+
+        .param-card label {
+            font-weight: 700;
+            color: #1e5631;
+            display: block;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .slider-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="range"] {
+            flex: 2;
+            min-width: 150px;
+            height: 6px;
+            border-radius: 10px;
+            background: #cbdde6;
+        }
+
+        input[type="number"] {
+            width: 100px;
+            padding: 0.5rem;
+            border-radius: 1rem;
+            border: 1px solid #bdd3df;
+            text-align: center;
+            font-weight: bold;
+            background: #fff;
+        }
+
+        .waste-badge {
+            background: #e1f0e8;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            text-align: center;
+            font-weight: bold;
+            color: #0f4a2f;
+        }
+
+        .ef-note {
+            background: #f8f9fc;
+            padding: 0.8rem 1.2rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            margin: 1rem 0 1.5rem 0;
+            border-right: 4px solid #3aa873;
+            color: #2c4e5e;
+        }
+
+        .results-table-wrapper {
+            overflow-x: auto;
+            margin: 1.2rem 0;
+            border-radius: 1.2rem;
+            background: white;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #1f6e47;
+            color: white;
+            padding: 14px 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2edf2;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fafeff;
+        }
+
+        .highlight-reduction {
+            background: #dcfce7;
+            font-weight: 700;
+            color: #0b4f2c;
+        }
+
+        .badge-percent {
+            background: #2b7a4b;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #4f6f7f;
+            border-top: 1px solid #cce0e8;
+            padding-top: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 1rem;
+            }
+            th, td {
+                font-size: 0.75rem;
+                padding: 8px 4px;
+            }
+            .param-card {
+                padding: 1rem;
+            }
+        }
+        .unit-sub {
+            font-size: 0.7rem;
+            font-weight: normal;
+            display: block;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .total-val {
+            background: #eef3f0;
+            border-radius: 2rem;
+            padding: 0.3rem 1rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="flex-between">
+        <div>
+            <h1>🌱 حاسبة خفض الانبعاثات</h1>
+            <div class="sub">محطة الفرز والمعالجة الميكانيكية والبيولوجية (MBT) 🔄 مقابل الحرق المكشوف للمخلفات</div>
+        </div>
+        <div class="total-val">♻️ خفض ملموس في الملوثات</div>
+    </div>
+
+    <div class="cards-panel">
+        <div class="param-card">
+            <label>⚙️ طاقة المحطة اليومية (طن/يوم)</label>
+            <div class="slider-group">
+                <input type="range" id="capacitySlider" min="200" max="500" step="5" value="350">
+                <input type="number" id="capacityNumber" min="200" max="500" step="5" value="350">
+            </div>
+            <div class="waste-badge" style="margin-top: 12px;">المدى: 200 – 500 طن/يوم</div>
+        </div>
+        <div class="param-card">
+            <label>📅 أيام التشغيل السنوية</label>
+            <div class="slider-group">
+                <input type="range" id="daysSlider" min="250" max="365" step="5" value="330">
+                <input type="number" id="daysNumber" min="250" max="365" step="1" value="330">
+            </div>
+            <div style="font-size: 0.8rem; color:#2e7d5a; margin-top: 8px;">يفترض 330 يوم تشغيل نموذجي</div>
+        </div>
+    </div>
+
+    <div class="ef-note">
+        📊 <strong>معاملات الانبعاثات المرجعية (لكل طن من المخلفات):</strong> استناداً إلى دراسات مقارنة بين الحرق المكشوف غير المتحكم به ومحطات MBT الحديثة (فرز + معالجة بيولوجية هوائية/لاهوائية مع غلق الانبعاثات). الحرق المكشوف ينتج كميات هائلة من الملوثات العضوية والجسيمات، بينما محطة MBT تحدّ منها بنسبة تفوق 85% في معظم الملوثات.
+    </div>
+
+    <!-- بطاقة إجمالي المخلفات المعالجة سنوياً -->
+    <div style="background: #eef1f5; border-radius: 1rem; padding: 0.7rem 1.2rem; margin-bottom: 1rem;">
+        <span style="font-weight: bold;">🏭 إجمالي كمية المخلفات المعالجة سنوياً: </span>
+        <span id="totalWasteYear" style="font-weight: 800; font-size: 1.3rem; color: #1f6e47;">0</span> <span> طن/سنة</span>
+    </div>
+
+    <div class="results-table-wrapper">
+        <table id="emissionTable">
+            <thead>
+                <tr>
+                    <th>الملوث</th>
+                    <th>🔥 الحرق المكشوف<br><span class="unit-sub">(طن/سنة ما عدا الديوكسينات)</span></th>
+                    <th>♻️ محطة MBT<br><span class="unit-sub">(طن/سنة ما عدا الديوكسينات)</span></th>
+                    <th>✅ الخفض المطلق<br><span class="unit-sub">(انخفاض سنوي)</span></th>
+                    <th>📉 نسبة الخفض (%)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- سيتم تعبئتها بواسطة JS -->
+                <tr><td colspan="5" style="text-align:center;">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ملخص سريع بالديوكسينات (وحدة خاصة) -->
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-top: 1rem;">
+        <div style="background: #f4faf7; border-radius: 1.2rem; padding: 0.8rem 1.3rem; flex:1;">
+            <div style="font-weight: bold; color:#1c6b45;">🦠 الديوكسينات والفيورانات (Dioxins & Furans)</div>
+            <div>الوحدة: <strong>ملجم/سنة (mg/year)</strong> — 1 ملجم = 1000 ميكروجرام</div>
+            <div id="dioxinSummary" style="font-size:0.9rem; margin-top: 8px;"></div>
+        </div>
+        <div style="background: #eef3fc; border-radius: 1.2rem; padding: 0.8rem 1.3rem; flex:1;">
+            <div style="font-weight: bold; color:#1c6b45;">🌍 الأثر البيئي للخفض</div>
+            <div>تجنب انبعاث الميثان (CH₄) والجسيمات يقلل من الاحتباس الحراري وأمراض الجهاز التنفسي.</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        ⚠️ تعتمد المعاملات على متوسطات مرجعية عالمية للحالة النموذجية (الحرق المكشوف: انبعاثات مرتفعة جداً بدون تحكم / MBT: معالجة ميكانيكية + هوائية ولاهوائية مضبوطة). القيم تقريبية لأغراض التوعية والحساب الهندسي الأولي. الخفض الفعلي يعتمد على تصميم المحطة وكفاءة المعالجة.
+    </div>
+</div>
+
+<script>
+    // ------------------- معاملات الانبعاثات لكل طن من المخلفات -------------------
+    // الوحدة الأساسية: كجم/طن (عدا الديوكسينات: ميكروجرام/طن)
+    const EF_OPEN = {
+        co: 30,          // كجم أول أكسيد الكربون / طن
+        nox: 1.2,       // كجم أكاسيد نيتروجين / طن
+        pm: 6,          // كجم جسيمات صلبة PM / طن
+        ch4: 2.5,       // كجم ميثان / طن (انبعاثات الاحتراق غير الكامل + تحلل أولي)
+        so2: 0.8,       // كجم ثاني أكسيد الكبريت / طن
+        dioxin_ug: 40   // ميكروجرام ديوكسينات/طن (مكافئ سام)
+    };
+
+    // محطة فرز ومعالجة ميكانيكية وبيولوجية (MBT) - انبعاثات منخفضة بشكل كبير
+    const EF_MBT = {
+        co: 0.8,        // كجم/طن (انبعاثات محدودة من المعدات والمركبات)
+        nox: 0.2,       // كجم/طن
+        pm: 0.15,       // كجم/طن (غبار من عمليات الفرز والتهوية)
+        ch4: 0.2,       // كجم/طن (معالجة بيولوجية هوائية متحكم بها، انبعاثات CH4 ضئيلة)
+        so2: 0.02,      // كجم/طن
+        dioxin_ug: 0.05 // ميكروجرام/طن (لا احتراق، لذا ديوكسينات شبه معدومة)
+    };
+
+    // قائمة الملوثات وعرضها (المفتاح، الاسم المعروض، وحدة خاصة للديوكسينات)
+    const pollutants = [
+        { key: 'co', name: '🇨🇴 أول أكسيد الكربون (CO)', unit: 'طن/سنة', isSpecial: false },
+        { key: 'nox', name: '🧪 أكاسيد النيتروجين (NOx)', unit: 'طن/سنة', isSpecial: false },
+        { key: 'pm', name: '🌫️ الجسيمات الصلبة (PM)', unit: 'طن/سنة', isSpecial: false },
+        { key: 'ch4', name: '🔥 غاز الميثان (CH₄)', unit: 'طن/سنة', isSpecial: false },
+        { key: 'so2', name: '⚗️ ثاني أكسيد الكبريت (SO₂)', unit: 'طن/سنة', isSpecial: false },
+        { key: 'dioxin', name: '☠️ الديوكسينات والفيورانات', unit: 'ملجم/سنة', isSpecial: true }
+    ];
+
+    // عناصر التحكم
+    const capacitySlider = document.getElementById('capacitySlider');
+    const capacityNumber = document.getElementById('capacityNumber');
+    const daysSlider = document.getElementById('daysSlider');
+    const daysNumber = document.getElementById('daysNumber');
+    const totalWasteSpan = document.getElementById('totalWasteYear');
+    const tableBody = document.querySelector('#emissionTable tbody');
+    const dioxinSummaryDiv = document.getElementById('dioxinSummary');
+
+    // متغيرات القيم الحالية
+    let capacityTpd = 350;   // طن/يوم
+    let daysPerYear = 330;    // يوم/سنة
+
+    // دالة تحديث القيم من المدخلات
+    function syncInputs() {
+        capacityTpd = parseFloat(capacitySlider.value);
+        capacityNumber.value = capacityTpd;
+        daysPerYear = parseInt(daysSlider.value, 10);
+        daysNumber.value = daysPerYear;
+        // حدود قصوى
+        if (capacityTpd < 200) capacityTpd = 200;
+        if (capacityTpd > 500) capacityTpd = 500;
+        if (daysPerYear < 250) daysPerYear = 250;
+        if (daysPerYear > 365) daysPerYear = 365;
+        calculateAndRender();
+    }
+
+    // دالة حساب الانبعاثات السنوية لكل سيناريو، الخفض والنسب
+    function calculateEmissions() {
+        const annualWaste = capacityTpd * daysPerYear;  // طن/سنة
+        totalWasteSpan.innerText = annualWaste.toLocaleString('ar-EG') + ' طن';
+
+        // تحضير النتائج لكل ملوث
+        const results = [];
+
+        // 1- الملوثات العادية (CO, NOx, PM, CH4, SO2) -> ناتج الطن: kg to ton (÷1000)
+        const normalKeys = ['co', 'nox', 'pm', 'ch4', 'so2'];
+        for (let k of normalKeys) {
+            const open_kg = annualWaste * EF_OPEN[k];
+            const mbt_kg = annualWaste * EF_MBT[k];
+            const open_tonnes = open_kg / 1000;
+            const mbt_tonnes = mbt_kg / 1000;
+            const reduction_tonnes = open_tonnes - mbt_tonnes;
+            const reductionPercent = open_tonnes > 0 ? (reduction_tonnes / open_tonnes) * 100 : 0;
+            results.push({
+                key: k,
+                openVal: open_tonnes,
+                mbtVal: mbt_tonnes,
+                reduction: reduction_tonnes,
+                reductionPercent: reductionPercent,
+                isSpecial: false
+            });
+        }
+
+        // 2- الديوكسينات (من ميكروجرام إلى ملجم: 1000 ميكروجرام = 1 ملجم)
+        const annualWasteMgFactor = annualWaste;
+        const open_ug = annualWasteMgFactor * EF_OPEN.dioxin_ug;
+        const mbt_ug = annualWasteMgFactor * EF_MBT.dioxin_ug;
+        const open_mg = open_ug / 1000;
+        const mbt_mg = mbt_ug / 1000;
+        const reduction_mg = open_mg - mbt_mg;
+        const reductionPercentDiox = open_mg > 0 ? (reduction_mg / open_mg) * 100 : 0;
+        results.push({
+            key: 'dioxin',
+            openVal: open_mg,
+            mbtVal: mbt_mg,
+            reduction: reduction_mg,
+            reductionPercent: reductionPercentDiox,
+            isSpecial: true
+        });
+
+        return { results, annualWaste };
+    }
+
+    // تنسيق الرقم بوحدة مناسبة
+    function formatValue(value, isDioxin) {
+        if (isDioxin) {
+            // للديوكسينات نعرض بملجم مع 3 أرقام عشرية
+            return value.toFixed(3) + ' mg';
+        } else {
+            // للأطنان نعرض 2-3 أرقام حسب الحجم
+            if (Math.abs(value) >= 100) return value.toFixed(1) + ' طن';
+            if (Math.abs(value) >= 10) return value.toFixed(2) + ' طن';
+            return value.toFixed(3) + ' طن';
+        }
+    }
+
+    // تنسيق نسبة الخفض
+    function formatPercent(percent) {
+        if (percent > 99.9) return '> 99.9%';
+        return percent.toFixed(1) + '%';
+    }
+
+    // تحديث الجدول بالكامل وملخص الديوكسينات
+    function renderTable(results) {
+        if (!tableBody) return;
+        tableBody.innerHTML = '';
+        
+        // نرتب الملوثات بنفس الترتيب المطلوب
+        const orderMap = {
+            co: 0, nox: 1, pm: 2, ch4: 3, so2: 4, dioxin: 5
+        };
+        const sortedResults = [...results].sort((a,b) => orderMap[a.key] - orderMap[b.key]);
+        
+        for (let item of sortedResults) {
+            const pollutantInfo = pollutants.find(p => {
+                if (item.key === 'dioxin') return p.key === 'dioxin';
+                else return p.key === item.key;
+            });
+            if (!pollutantInfo) continue;
+            
+            const isDiox = (item.key === 'dioxin');
+            const openFormatted = formatValue(item.openVal, isDiox);
+            const mbtFormatted = formatValue(item.mbtVal, isDiox);
+            const reductionFormatted = formatValue(item.reduction, isDiox);
+            const percentFormatted = formatPercent(item.reductionPercent);
+            
+            const row = document.createElement('tr');
+            // اسم الملوث
+            const nameCell = document.createElement('td');
+            nameCell.style.fontWeight = 'bold';
+            nameCell.style.textAlign = 'right';
+            nameCell.innerText = pollutantInfo.name;
+            row.appendChild(nameCell);
+            
+            // عمود الحرق المكشوف
+            const openCell = document.createElement('td');
+            openCell.style.backgroundColor = '#fff2ef';
+            openCell.innerText = openFormatted;
+            row.appendChild(openCell);
+            
+            // عمود MBT
+            const mbtCell = document.createElement('td');
+            mbtCell.style.backgroundColor = '#e9f6ef';
+            mbtCell.innerText = mbtFormatted;
+            row.appendChild(mbtCell);
+            
+            // عمود الخفض المطلق
+            const reductionCell = document.createElement('td');
+            reductionCell.className = 'highlight-reduction';
+            reductionCell.innerText = reductionFormatted;
+            row.appendChild(reductionCell);
+            
+            // عمود النسبة
+            const percentCell = document.createElement('td');
+            percentCell.style.fontWeight = 'bold';
+            percentCell.style.color = '#0f673d';
+            percentCell.innerHTML = `<span class="badge-percent">${percentFormatted}</span>`;
+            row.appendChild(percentCell);
+            
+            tableBody.appendChild(row);
+        }
+        
+        // إضافة ملخص الديوكسينات في الصندوق السفلي
+        const dioxResult = results.find(r => r.key === 'dioxin');
+        if (dioxResult) {
+            dioxinSummaryDiv.innerHTML = `
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                    <span>🔥 حرق مكشوف: <strong>${formatValue(dioxResult.openVal, true)}</strong></span>
+                    <span>♻️ محطة MBT: <strong>${formatValue(dioxResult.mbtVal, true)}</strong></span>
+                    <span>✅ خفض: <strong>${formatValue(dioxResult.reduction, true)} (${formatPercent(dioxResult.reductionPercent)})</strong></span>
+                </div>
+                <div style="font-size:0.75rem; margin-top:6px;">ملاحظة: الديوكسينات شديدة السمية، والحرق المكشوف ينتج كميات هائلة مقارنة بالمعالجة الميكانيكية الحيوية.</div>
+            `;
+        } else {
+            dioxinSummaryDiv.innerHTML = 'لا توجد بيانات';
+        }
+    }
+    
+    // دالة رئيسية تجمع الحساب والتحديث
+    function calculateAndRender() {
+        const { results, annualWaste } = calculateEmissions();
+        renderTable(results);
+        // عرض إضافي ديناميكي لتأكيد الكميات
+        // تحديث وصف صغير في بطاقة النفايات (موجود مسبقاً)
+        // يمكن إضافة أيقونة لطيفة
+        const yearWasteDisplay = totalWasteSpan;
+        if (yearWasteDisplay) yearWasteDisplay.innerText = annualWaste.toLocaleString('ar-EG') + ' طن';
+    }
+
+    // ربط المستمعين للأحداث
+    function bindEvents() {
+        capacitySlider.addEventListener('input', (e) => {
+            capacityTpd = parseFloat(e.target.value);
+            capacityNumber.value = capacityTpd;
+            calculateAndRender();
+        });
+        capacityNumber.addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value);
+            if (isNaN(val)) val = 350;
+            val = Math.min(500, Math.max(200, val));
+            capacityTpd = val;
+            capacitySlider.value = val;
+            capacityNumber.value = val;
+            calculateAndRender();
+        });
+        daysSlider.addEventListener('input', (e) => {
+            daysPerYear = parseInt(e.target.value, 10);
+            daysNumber.value = daysPerYear;
+            calculateAndRender();
+        });
+        daysNumber.addEventListener('input', (e) => {
+            let val = parseInt(e.target.value, 10);
+            if (isNaN(val)) val = 330;
+            val = Math.min(365, Math.max(250, val));
+            daysPerYear = val;
+            daysSlider.value = val;
+            daysNumber.value = val;
+            calculateAndRender();
+        });
+    }
+    
+    // تهيئة الصفحة
+    function init() {
+        bindEvents();
+        // ضبط القيم الأولية
+        capacitySlider.value = 350;
+        capacityNumber.value = 350;
+        daysSlider.value = 330;
+        daysNumber.value = 330;
+        capacityTpd = 350;
+        daysPerYear = 330;
+        calculateAndRender();
+    }
+    
+    init();
+</script>
+</body>
+</html>
